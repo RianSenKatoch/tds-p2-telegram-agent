@@ -25,8 +25,10 @@ class LLMError(Exception):
 
 def key(place):
     """Read fresh each time, so a renewed key needs no restart."""
-    if place == "claude":       # the owner's own Claude Code login on the cloud machine; only its presence is checked
-        return "login" if sys.platform != "win32" and CLAUDE.exists() and (Path.home() / ".claude/.credentials.json").exists() else ""
+    if place == "claude":       # your own Claude Pro/Max through Claude Code (installed and logged in once); only its presence is checked
+        if sys.platform == "win32":
+            return "login" if claude_exe() else ""
+        return "login" if CLAUDE.exists() and (Path.home() / ".claude/.credentials.json").exists() else ""
     _, name, env = PLACES[place]
     f = HOME / name
     if sys.platform != "win32" and f.exists():
@@ -39,6 +41,11 @@ def key(place):
         except OSError:
             pass
     return os.environ.get(env, "").strip()
+
+
+def claude_exe():
+    import shutil
+    return shutil.which("claude") or next((str(p) for p in (Path.home() / ".local/bin/claude.exe",) if p.exists()), None)
 
 
 def fit(messages, place):
@@ -86,12 +93,14 @@ def claude(messages, tools, name, effort, timeout):
             "name": {"type": "string", "enum": [t["function"]["name"] for t in tools]}, "arguments": {"type": "object"}}}}}}
     empty = HOME / "empty"
     empty.mkdir(exist_ok=True)
-    cmd = [str(CLAUDE), "-p", "--model", name, "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
+    exe = claude_exe() if sys.platform == "win32" else str(CLAUDE)
+    cmd = [exe, "-p", "--model", name, "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
            "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
            "--system-prompt", system, "--json-schema", json.dumps(schema)] + (["--effort", effort] if effort else [])
     line = json.dumps({"type": "user", "message": {"role": "user", "content": blocks}}) + "\n"
     r = subprocess.run(cmd, input=line, capture_output=True, text=True, encoding="utf8", timeout=timeout, cwd=empty,
-                       env={"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "DISABLE_AUTOUPDATER": "1"})
+                       env=({k: v for k, v in os.environ.items() if not any(w in k.upper() for w in ("KEY", "TOKEN", "SECRET"))} | {"DISABLE_AUTOUPDATER": "1"})
+                       if sys.platform == "win32" else {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "DISABLE_AUTOUPDATER": "1"})
     last = next((j for j in (json.loads(x) for x in reversed(r.stdout.splitlines()) if x.startswith("{")) if j.get("type") == "result"), None)
     if not last or last.get("is_error") or not (last.get("structured_output") or {}).get("calls"):
         raise ValueError("Claude: " + str((last or {}).get("result") or r.stderr or "no answer")[:150])

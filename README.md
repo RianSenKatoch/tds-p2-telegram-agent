@@ -26,6 +26,23 @@ Everything is free: AI Pipe is free for IITM students, Telegram's app ID is free
    Telegram sends you. Pick our P2 group from the list.
 8. **Double-click `start-agent.bat`.** Leave that window open.
 
+## Use your own AI subscription (strongest option)
+
+The agent tries the AIs in `config.json` > `models` in order, skips any that are not set up, and falls back to the next.
+The order is: Claude (your own subscription), then Gemini (your free key), then AI Pipe (backup).
+
+- **Claude Pro or Max:** install Claude Code (the official one-line installer from Anthropic's docs), run `claude` once
+  in a terminal and log in with your Claude account. That's all: the agent finds it and uses Claude Sonnet first.
+- **ChatGPT Plus or Pro:** an app subscription has no API key, but OpenAI's **Codex CLI** logs in with your ChatGPT account.
+  Ask your AI assistant to: "add a `codex` place to llm.py modeled on the `claude()` function. Run `codex exec` with the
+  conversation and the tool list, ask for JSON {calls:[{name, arguments}]} only, parse it into OpenAI-style tool_calls,
+  and put `codex:<model>` first in config.json models." Test it with one task before relying on it.
+- **Gemini (free, or Google AI Pro):** the free API key from step 5 already works. For your Google AI Pro subscription,
+  the same can be done with the **Gemini CLI** (`gemini -p`), as above.
+- **Nothing paid:** the free Gemini key plus AI Pipe works well.
+
+Never paste a key or login code into a chat with an AI assistant; type them only into the windows the scripts open.
+
 ## Every night
 
 - Keep the laptop **on, plugged in and awake** (Settings > Power: "Sleep: never" when plugged in), with the
