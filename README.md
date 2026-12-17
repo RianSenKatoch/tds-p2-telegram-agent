@@ -13,9 +13,13 @@ Everything is free: AI Pipe is free for IITM students, Telegram's app ID is free
    `wsl --install -d Ubuntu`, restart the laptop, open "Ubuntu" from the Start menu once, and choose a username and password.
 3. **Download this repo:** the green **Code** button, then **Download ZIP**. Unzip it somewhere easy, such as Documents.
 4. **Double-click `setup.bat`.** It installs everything. Type your Ubuntu password if it asks.
-5. **AI key:** log in at **aipipe.org** with your IITM Google account and copy your token. Double-click `renew-key.bat`
-   and paste it (it stays invisible). The token lasts about a week, so repeat this step when it runs out.
-   Optional, a second free AI: make a key at aistudio.google.com and save it as the user environment variable `GEMINI_API_KEY`.
+5. **AI keys: your own first, AI Pipe as backup.**
+   - **Your own AI (used first):** a free **Google Gemini API key**. Go to **aistudio.google.com**, sign in, click
+     **Get API key**, then **Create API key**, and copy it. Double-click `set-gemini-key.bat` and paste it (it stays invisible).
+     Note: a ChatGPT, Gemini or Claude app subscription cannot be plugged into an agent. Only an API key works, and Gemini's is free.
+   - **Backup: AI Pipe**, free for IITM students. Log in at **aipipe.org** with your IITM Google account and copy your token.
+     Double-click `renew-key.bat` and paste it. It lasts about a week, so repeat this when it runs out.
+   - If Gemini fails or runs out, the agent switches to AI Pipe by itself.
 6. **Telegram app ID:** log in at **my.telegram.org**, go to "API development tools" and create an app (any name).
    Keep the page open.
 7. **Double-click `login.bat`.** Paste the `api_id` and `api_hash` from step 6, then your phone number and the code
